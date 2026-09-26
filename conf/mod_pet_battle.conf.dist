@@ -1,30 +1,39 @@
 [worldserver]
+
 ########################################
 # mod-pet-battle
 ########################################
 #
-#	Español
 #    PetBattle.Enable
 #        Descripcion: Activa o desactiva por completo el sistema de combate
 #                      de mascotas (comando /dp) en el servidor.
 #        Default:     1 (activado)
+
 PetBattle.Enable = 1
+
+
+# Muestra efecto spell al invocar la mascotas
+# VisualSpellId = que quieras
+PetBattle.SummonVisualSpellId = 47292
+
+
+# Muestra los mensajes [PETDMG] utilizados para debug/addons.
+# 0 = desactivado
+# 1 = activado
+PetBattle.DebugDamageMessages = 0
+
+
+# Tiempo limite en seg para que el jugador de respuesta 
+PetBattle.TurnTimeoutSeconds = 15
+
+# Tiempo limite en seg para que el jugador de respuesta 
+PetBattle.XpPercentVsWild = 5
+
+# Tiempo limite en seg para que el jugador de respuesta 
+PetBattle.XpPercentVsPvp = 15
 
 # Distancia limite para combatir
 PetBattle.ChallengeMaxDistance = 10
-
-#		Muestra efecto spell al invocar la mascotas
-#		VisualSpellId = que quieras
-PetBattle.SummonVisualSpellId = 47292
-
-#		Tiempo limite en seg para que el jugador de respuesta 
-PetBattle.TurnTimeoutSeconds = 15
-
-# Experiencia ganada vs criaturas
-PetBattle.XpPercentVsWild = 5
-
-# Experiencia ganada vs criaturas Jugadores
-PetBattle.XpPercentVsPvp = 15
 
 # Cantidad de vida para activar instinto de supervivencia
 PetBattle.HealBelowPercent = 25
@@ -40,17 +49,21 @@ PetBattle.HealMax = 45
 
 # Visual reproducido en la mascota que se cura a si misma (habilidad propia
 # o auto-heal por HP bajo). 0 = usa el emote de ataque normal.
-PetBattle.HealVisualSpellId = 133
+PetBattle.HealVisualSpellId = 24209
 
 # Visual reproducido en la mascota atacante cuando el daño es MENOR al
 # umbral fijo de 19 (ver PET_DAMAGE_VISUAL_THRESHOLD en el .cpp).
 # 0 = usa el emote de ataque normal.
-PetBattle.DamageVisualSpellIdLow = 20614
+PetBattle.DamageVisualSpellIdLow = 24209
 
 # Visual reproducido en la mascota atacante cuando el daño es MAYOR O IGUAL
 # al umbral. 0 = usa el emote de ataque normal.
 PetBattle.DamageVisualSpellIdHigh = 24209
 
-# Debug Chat Combat Log
-PetBattle.ChatCombatLog = 0
+# PetBattle.UseGossipUI = 1 -- WARNING, IF this option == 1, the code NO send cooldowns to addon
+###################################################################
+PetBattle.UseGossipUI = 0
 
+
+# Debug Chat Combat Log
+PetBattle.ChatCombatLog = 1
