@@ -354,7 +354,7 @@ void PetBattleMgr::LoadPlayerTeam(
     outTeam[0] = PetBattleTeamSlot();
     outTeam[1] = PetBattleTeamSlot();
     outTeam[2] = PetBattleTeamSlot();
-    QueryResult result = WorldDatabase.Query(
+    QueryResult result = CharacterDatabase.Query(
         "SELECT slot1_creature_entry, slot2_creature_entry, slot3_creature_entry "
         "FROM bp_pet_team WHERE guid = {}",
         guidLow);
@@ -391,7 +391,7 @@ void PetBattleMgr::LoadPlayerTeam(
 
 void PetBattleMgr::SavePlayerTeamSlot(ObjectGuid::LowType guidLow, uint8 slotIndex, uint32 creatureEntry)
 {
-    WorldDatabase.Execute(
+    CharacterDatabase.Execute(
         "INSERT INTO bp_pet_team "
         "(guid, slot1_creature_entry, slot2_creature_entry, slot3_creature_entry) "
         "VALUES ({}, 0, 0, 0) "
@@ -405,7 +405,7 @@ void PetBattleMgr::SavePlayerTeamSlot(ObjectGuid::LowType guidLow, uint8 slotInd
     else if (slotIndex == 2)
         column = "slot3_creature_entry";
 
-    WorldDatabase.Execute(
+    CharacterDatabase.Execute(
         "UPDATE bp_pet_team SET {} = {} WHERE guid = {}",
         column,
         creatureEntry,
@@ -415,7 +415,7 @@ void PetBattleMgr::SavePlayerTeamSlot(ObjectGuid::LowType guidLow, uint8 slotInd
 void PetBattleMgr::ClearPlayerTeam(
     ObjectGuid::LowType guidLow)
 {
-    WorldDatabase.Execute(
+    CharacterDatabase.Execute(
         "INSERT INTO bp_pet_team "
         "(guid, slot1_creature_entry, slot2_creature_entry, slot3_creature_entry) "
         "VALUES ({}, 0, 0, 0) "
@@ -459,7 +459,7 @@ bool PetBattleMgr::GetPetStats(
     uint32 creatureEntry,
     PetBattleStats& out)
 {
-    QueryResult result = WorldDatabase.Query(
+    QueryResult result = CharacterDatabase.Query(
         "SELECT mascotaID, spell_id, item_entry, vida, tipo, "
         "cant_daño_1, cant_daño_2, cant_daño_3 "
         "FROM bp_pet_info "
@@ -494,7 +494,7 @@ void PetBattleMgr::AddPlayerVictory(
     uint64 guidLow =
         guid.GetCounter();
 
-    WorldDatabase.Execute(
+    CharacterDatabase.Execute(
         "INSERT INTO bp_pet_player_score "
         "(guid, victory, lose, rendiciones) "
         "VALUES ({}, 1, 0, 0) "
@@ -512,7 +512,7 @@ void PetBattleMgr::AddPlayerLose(
     uint64 guidLow =
         guid.GetCounter();
 
-    WorldDatabase.Execute(
+    CharacterDatabase.Execute(
         "INSERT INTO bp_pet_player_score "
         "(guid, victory, lose, rendiciones) "
         "VALUES ({}, 0, 1, 0) "
@@ -530,7 +530,7 @@ void PetBattleMgr::AddPlayerSurrender(
     uint64 guidLow =
         guid.GetCounter();
 
-    WorldDatabase.Execute(
+    CharacterDatabase.Execute(
         "INSERT INTO bp_pet_player_score "
         "(guid, victory, lose, rendiciones) "
         "VALUES ({}, 0, 1, 1) "
@@ -602,7 +602,7 @@ void PetBattleMgr::CreatePetStats(
     if (itemResult)
         itemEntry = itemResult->Fetch()[0].Get<uint32>();
 
-    WorldDatabase.Execute(
+    CharacterDatabase.Execute(
         "INSERT INTO bp_pet_info "
         "(guid_jugador, spell_id, item_entry, mascotaID, vida, tipo, "
         "cant_daño_1, cant_daño_2, cant_daño_3) "
@@ -689,7 +689,7 @@ void PetBattleMgr::RegisterPetIfSummonSpell(
 
         if (itemEntry != 0)
         {
-            WorldDatabase.Execute(
+            CharacterDatabase.Execute(
                 "INSERT IGNORE INTO bp_pet_bestiary "
                 "(account_id, item_entry) "
                 "VALUES ({}, {})",
@@ -713,7 +713,7 @@ void PetBattleMgr::RegisterPetIfSummonSpell(
             if (existing.itemEntry == 0 &&
                 itemEntry != 0)
             {
-                WorldDatabase.Execute(
+                CharacterDatabase.Execute(
                     "UPDATE bp_pet_info "
                     "SET item_entry = {} "
                     "WHERE guid_jugador = {} "
@@ -2691,7 +2691,7 @@ void PetBattleMgr::ForgetPet(
     {
         // El equipo apunta a una mascota que ya no tiene datos.
         // Limpiamos igualmente las referencias del equipo.
-        WorldDatabase.Execute(
+        CharacterDatabase.Execute(
             "UPDATE bp_pet_team "
             "SET slot1_creature_entry = IF(slot1_creature_entry = {}, 0, slot1_creature_entry), "
             "    slot2_creature_entry = IF(slot2_creature_entry = {}, 0, slot2_creature_entry), "
@@ -2711,7 +2711,7 @@ void PetBattleMgr::ForgetPet(
     }
 
     // Primero quitamos la mascota de cualquier ranura del equipo.
-    WorldDatabase.Execute(
+    CharacterDatabase.Execute(
         "UPDATE bp_pet_team "
         "SET slot1_creature_entry = IF(slot1_creature_entry = {}, 0, slot1_creature_entry), "
         "    slot2_creature_entry = IF(slot2_creature_entry = {}, 0, slot2_creature_entry), "
@@ -2723,7 +2723,7 @@ void PetBattleMgr::ForgetPet(
         guidLow);
 
     // Eliminamos la ficha de combate de esta mascota.
-    WorldDatabase.Execute(
+    CharacterDatabase.Execute(
         "DELETE FROM bp_pet_info "
         "WHERE guid_jugador = {} AND mascotaID = {}",
         guidLow,
@@ -2731,7 +2731,7 @@ void PetBattleMgr::ForgetPet(
 
     // Un companion puede compartir spell con otra entrada.
     // Solo olvidamos el spell si ya no queda ninguna ficha usando ese spell.
-    QueryResult remaining = WorldDatabase.Query(
+    QueryResult remaining = CharacterDatabase.Query(
         "SELECT COUNT(*) "
         "FROM bp_pet_info "
         "WHERE guid_jugador = {} AND spell_id = {}",
@@ -2860,7 +2860,7 @@ void PetBattleMgr::ConvertPetToItem(
 
     // El item ya fue entregado correctamente. Ahora quitamos la mascota
     // del equipo y de la coleccion de combate.
-    WorldDatabase.Execute(
+    CharacterDatabase.Execute(
         "UPDATE bp_pet_team "
         "SET slot1_creature_entry = IF(slot1_creature_entry = {}, 0, slot1_creature_entry), "
         "    slot2_creature_entry = IF(slot2_creature_entry = {}, 0, slot2_creature_entry), "
@@ -2871,13 +2871,13 @@ void PetBattleMgr::ConvertPetToItem(
         creatureEntry,
         guidLow);
 
-    WorldDatabase.Execute(
+    CharacterDatabase.Execute(
         "DELETE FROM bp_pet_info "
         "WHERE guid_jugador = {} AND mascotaID = {}",
         guidLow,
         creatureEntry);
 
-    QueryResult remaining = WorldDatabase.Query(
+    QueryResult remaining = CharacterDatabase.Query(
         "SELECT COUNT(*) "
         "FROM bp_pet_info "
         "WHERE guid_jugador = {} AND spell_id = {}",

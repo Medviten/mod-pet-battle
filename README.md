@@ -41,7 +41,7 @@ that teaches that creature as a permanent companion.
    directory (e.g. `modules/mod-pet-battle/`).
 2. Re-run CMake / rebuild `worldserver` (modules are detected at CMake
    configuration time, not at runtime).
-3. Create the SQL tables in the **world** database (section 5).
+3. Create the SQL tables in the **characters** and **world** databases (section 4).
 4. add a `mod_pet_battle.conf` (section 6), or leave it to
    use the defaults.
 5. install the `PetBattleUI` client addon.
@@ -119,7 +119,16 @@ Only then does the pet become available to assign to a team slot
 
 ---
 
-## 4. SQL tables (`world` database)
+## 4. SQL tables
+
+Player data (`bp_pet_team`, `bp_pet_info`, `bp_pet_player_score`,
+`bp_pet_bestiary`) is in the **characters** database
+(`data/sql/db-characters/base`); texts, rival teams and detach items are in
+the **world** database (`data/sql/db-world/base`). The server's DB updater
+creates both. Before this split all of them were in the world database: an
+existing install moves its player data across with
+`INSERT INTO acore_characters.bp_pet_team SELECT * FROM acore_world.bp_pet_team;`
+(and the same for the other three), then drops the old world tables.
 
 ```sql
 -- Each player's battle team (3 slots, storing the pet's creature_entry)
